@@ -7,7 +7,8 @@
 <style>
   :root { --w: 780; --h: 1688; --green: #1f7a4d; --ink: #17211b; --bg: #f6f7f4; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; min-height: 100dvh; }
   body {
     font-family: -apple-system, "Segoe UI", Inter, Arial, sans-serif;
     background: #e9ece7; color: var(--ink);
@@ -51,7 +52,7 @@
   @media (max-width: 760px) {
     body { flex-direction: column; gap: 16px; padding: 12px; }
     .info { order: 2; max-width: 420px; }
-    .phone { height: auto; width: min(100%, 420px); }
+    .phone { height: auto; width: min(100%, 420px, calc((100vh - 60px) * 780 / 1688 + 24px)); width: min(100%, 420px, calc((100dvh - 60px) * 780 / 1688 + 24px)); }
   }
 </style>
 </head>
