@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F7F2">
+<title>CotAI · Protótipo interativo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2317633A'/%3E%3Cpath d='M5 6h1.5l1.8 8.2a1.5 1.5 0 0 0 1.5 1.2h5.6a1.5 1.5 0 0 0 1.5-1.1L18 9H7' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif; color: #1C1F1C; background: #E8EBE4;
+    display: flex; align-items: center; justify-content: center; gap: 48px; padding: 24px;
+  }
+  .info { max-width: 340px; font-size: 15px; line-height: 1.55; }
+  .info h1 { margin: 0; font-size: 32px; } .info h1 span { color: #17633A; }
+  .info .sub { margin: 2px 0 18px; color: #3F4A40; }
+  .info h2 { font-size: 16px; margin: 18px 0 6px; }
+  .info ol, .info ul { margin: 0; padding-left: 20px; color: #3F4A40; }
+  .info li { margin: 3px 0; }
+  .info .note { margin-top: 18px; font-size: 13px; color: #5d665e; }
+  .info button { margin-top: 14px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 2px solid #17633A;
+    background: #fff; color: #17633A; font: inherit; font-weight: 700; cursor: pointer; }
+  .device { flex: none; position: relative; border-radius: 48px; padding: 12px; background: #141614;
+    box-shadow: 0 24px 60px rgba(0,0,0,.22); }
+  .viewport { position: relative; overflow: hidden; border-radius: 36px; background: #F7F7F2; }
+  iframe { position: absolute; top: 0; left: 0; width: 390px; height: 844px; border: 0; transform-origin: 0 0; background: #F7F7F2; }
+
+  /* Celular: o app ocupa a tela inteira, sem moldura */
+  @media (max-width: 700px) {
+    body { padding: 0; background: #F7F7F2; display: block; }
+    .info { display: none; }
+    .device { padding: 0; border-radius: 0; box-shadow: none; background: #F7F7F2; margin: 0 auto; }
+    .viewport { border-radius: 0; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+  <section class="info">
+    <h1>Cot<span>AI</span></h1>
+    <p class="sub">O melhor preço, mais perto de você. · Protótipo interativo</p>
+
+    <h2>Como testar</h2>
+    <ol>
+      <li>Entre com Gmail ou Outlook (login simulado).</li>
+      <li>Toque em “Repetir lista do mês” ou monte uma lista nova.</li>
+      <li>Escolha a distância e o que importa mais.</li>
+      <li>Abra o melhor mercado e toque em “Como chegar”.</li>
+    </ol>
+    <p>Use o <b>A+</b> no topo para aumentar a letra a qualquer momento.</p>
+
+    <h2>Pensado de 12 a 80 anos</h2>
+    <ul>
+      <li>Fonte Atkinson Hyperlegible, criada para baixa visão</li>
+      <li>Botões grandes (mín. 48 px) com texto</li>
+      <li>Contraste alto e um passo por tela</li>
+      <li>Botão Voltar sempre visível</li>
+    </ul>
+
+    <button type="button" id="restart">Recomeçar o teste</button>
+    <p class="note">Mercados, preços e e-mails são fictícios. O login é apenas simulado: nenhuma conta é acessada e nenhum dado é salvo ou enviado.
+      Projeto Startup One · FIAP · 2026.</p>
+  </section>
+
+  <div class="device" id="device">
+    <div class="viewport" id="viewport">
+      <iframe id="app" src="Main.dc.html" title="Protótipo interativo do CotAI"></iframe>
+    </div>
+  </div>
+
+<script>
+  const W = 390, H = 844;
+  const device = document.getElementById('device');
+  const viewport = document.getElementById('viewport');
+  const app = document.getElementById('app');
+  function fit() {
+    const mobile = matchMedia('(max-width: 700px)').matches;
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const frame = mobile ? 0 : 24;            // moldura do celular (12 px de cada lado)
+    const maxW = mobile ? vw : Math.min(vw - 48, 440) - frame;
+    const maxH = (mobile ? vh : vh - 48) - frame;
+    const s = Math.min(maxW / W, maxH / H, mobile ? 2 : 1);
+    viewport.style.width = Math.floor(W * s) + 'px';
+    viewport.style.height = Math.floor(H * s) + 'px';
+    app.style.transform = 'scale(' + s + ')';
+  }
+  addEventListener('resize', fit);
+  addEventListener('orientationchange', fit);
+  fit();
+  document.getElementById('restart').addEventListener('click', () => { app.src = 'Main.dc.html'; });
+</script>
+</body>
+</html>

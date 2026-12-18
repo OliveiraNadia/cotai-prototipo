@@ -5,3 +5,9 @@ Protótipo de média fidelidade do CotAI (Startup One · FIAP · 2026): compara�
 **Acesse:** https://oliveiranadia.github.io/cotai-prototipo/
 
 Telas: Início (mercados próximos e seleção de raio), Ofertas, Lista com comparação de preços e Cartões de fidelidade. Mercados, preços e ofertas são fictícios.
+
+## Protótipo interativo (versão 2)
+
+**Acesse:** https://oliveiranadia.github.io/cotai-prototipo/interativo/
+
+Fluxo completo: login simulado, lista de compras, escolha de distância e prioridade, comparação entre mercados e "Como chegar". Funciona no notebook (com moldura de celular) e no celular (em tela cheia).
