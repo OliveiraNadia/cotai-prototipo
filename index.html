@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CotAI · Protótipo navegável</title>
+<style>
+  :root { --w: 780; --h: 1688; --green: #1f7a4d; --ink: #17211b; --bg: #f6f7f4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, "Segoe UI", Inter, Arial, sans-serif;
+    background: #e9ece7; color: var(--ink);
+    display: flex; gap: 40px; align-items: center; justify-content: center; padding: 20px;
+  }
+  .info { max-width: 320px; font-size: 15px; line-height: 1.5; }
+  .info h1 { margin: 0 0 4px; font-size: 30px; color: var(--green); }
+  .info p { margin: 8px 0; color: #4a5450; }
+  .info ol { padding-left: 18px; color: #4a5450; margin: 8px 0; }
+  .info label { display: flex; gap: 8px; align-items: center; margin-top: 14px; cursor: pointer; font-weight: 600; }
+  .info .note { font-size: 13px; color: #6b746f; margin-top: 14px; }
+  .phone {
+    height: min(92vh, 860px); aspect-ratio: 780 / 1688;
+    border-radius: 44px; padding: 12px; background: #111; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    flex: none;
+  }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: var(--bg); }
+  .screen > img { position: absolute; inset: 0; width: 100%; height: 100%; display: none; user-select: none; -webkit-user-drag: none; }
+  .screen > img.on { display: block; }
+  .layer { position: absolute; inset: 0; display: none; pointer-events: none; }
+  .layer > * { pointer-events: auto; }
+  .layer > .cover { pointer-events: none; }
+  .layer.on { display: block; }
+  /* coordenadas em pixels da imagem original (780 × 1688), convertidas em % */
+  .hot, .cover { position: absolute; left: calc(var(--x) / 780 * 100%); top: calc(var(--y) / 1688 * 100%);
+    width: calc(var(--ww) / 780 * 100%); height: calc(var(--hh) / 1688 * 100%); }
+  .hot { cursor: pointer; border-radius: 14px; background: transparent; border: 0; padding: 0; }
+  .hot:focus-visible { outline: 3px solid #f2c744; }
+  body.show-hot .hot { background: rgba(242, 199, 68, .28); outline: 2px dashed #e0a800; }
+  .cover { background: var(--bg); }
+  .chip { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 22%/40%;
+    font-weight: 600; font-size: calc(var(--fs) * 1cqw); cursor: pointer; border: 1px solid #d6dad5; background: #fff; color: var(--ink); }
+  .chip.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .screen { container-type: inline-size; }
+  .count { font-weight: 700; font-size: 4.1cqw; display: flex; align-items: center; }
+  .card-cover { background: var(--bg); }
+  .field { position: absolute; border: 0; outline: none; background: transparent; font-size: 4.1cqw; color: var(--ink); padding: 0 3%; font-family: inherit; }
+  .toast { position: absolute; left: 6%; right: 6%; bottom: 11%; background: var(--ink); color: #fff; border-radius: 16px;
+    padding: 4% 5%; font-size: 3.6cqw; line-height: 1.35; opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none; }
+  .toast.on { opacity: 1; transform: none; }
+  @media (max-width: 760px) {
+    body { flex-direction: column; gap: 16px; padding: 12px; }
+    .info { order: 2; max-width: 420px; }
+    .phone { height: auto; width: min(100%, 420px); }
+  }
+</style>
+</head>
+<body>
+  <section class="info">
+    <h1>CotAI</h1>
+    <strong>Protótipo navegável · média fidelidade</strong>
+    <p>Compare onde sua lista de compras sai mais barata nos mercados perto de você.</p>
+    <p>Navegue clicando no próprio protótipo:</p>
+    <ol>
+      <li>Barra inferior: Início, Ofertas, Lista e Cartões.</li>
+      <li>No Início, toque em <b>5 km</b> para escolher o raio (2, 5 ou 10 km).</li>
+      <li>Toque em um mercado para ver as ofertas.</li>
+      <li>Na Lista, veja onde a compra fica mais barata.</li>
+      <li>Em Cartões, vincule um cartão de fidelidade.</li>
+    </ol>
+    <label><input type="checkbox" id="toggle"> Mostrar áreas clicáveis</label>
+    <p class="note">Mercados, preços e ofertas são fictícios. Nenhum dado digitado é salvo ou enviado.
+      Projeto Startup One · FIAP · 2026.</p>
+  </section>
+
+  <div class="phone">
+    <div class="screen" id="screen">
+      <img data-s="inicio" src="telas/inicio.png" alt="Início: mapa e lista de mercados próximos num raio de 5 km">
+      <img data-s="raio" src="telas/raio.png" alt="Início com seleção de raio de 2, 5 ou 10 km">
+      <img data-s="ofertas" src="telas/ofertas.png" alt="Ofertas perto de você, com filtros por categoria">
+      <img data-s="lista" src="telas/lista.png" alt="Lista de compras da semana e comparação do total por mercado">
+      <img data-s="cartoes" src="telas/cartoes.png" alt="Meus cartões de fidelidade e formulário para vincular novo cartão">
+
+      <!-- Início -->
+      <div class="layer" data-l="inicio">
+        <button class="hot" style="--x:618;--y:178;--ww:124;--hh:92" data-go="raio" aria-label="Escolher raio"></button>
+        <button class="hot" style="--x:40;--y:958;--ww:700;--hh:140" data-go="ofertas" aria-label="Bom Preço Paulista"></button>
+        <button class="hot" style="--x:40;--y:1118;--ww:700;--hh:140" data-go="ofertas" aria-label="SuperLar Jardins"></button>
+        <button class="hot" style="--x:40;--y:1278;--ww:700;--hh:156" data-go="ofertas" aria-label="Mercado Verde Consolação"></button>
+        <button class="hot" style="--x:600;--y:895;--ww:150;--hh:50" data-go="raio" aria-label="Ver todos"></button>
+      </div>
+
+      <!-- Seleção de raio -->
+      <div class="layer" data-l="raio">
+        <div class="cover" style="--x:390;--y:180;--ww:360;--hh:100"></div>
+        <button class="chip" data-r="2" style="left:calc(398/780*100%);top:calc(187/1688*100%);width:calc(102/780*100%);height:calc(88/1688*100%);--fs:3.4">2 km</button>
+        <button class="chip" data-r="5" style="left:calc(516/780*100%);top:calc(187/1688*100%);width:calc(104/780*100%);height:calc(88/1688*100%);--fs:3.4">5 km</button>
+        <button class="chip" data-r="10" style="left:calc(637/780*100%);top:calc(187/1688*100%);width:calc(103/780*100%);height:calc(88/1688*100%);--fs:3.0;white-space:nowrap">10 km</button>
+        <div class="cover count" id="count" style="--x:36;--y:805;--ww:420;--hh:62">3 mercados em 5 km</div>
+        <div class="cover card-cover" id="hideMV" style="--x:30;--y:1210;--ww:720;--hh:175;display:none"></div>
+        <div class="cover" id="hideMVpin" style="--x:384;--y:596;--ww:240;--hh:80;display:none;background:rgba(214,228,216,.82);border-radius:20px"></div>
+        <button class="hot" style="--x:40;--y:883;--ww:700;--hh:140" data-go="ofertas" aria-label="Bom Preço Paulista"></button>
+        <button class="hot" style="--x:40;--y:1051;--ww:700;--hh:140" data-go="ofertas" aria-label="SuperLar Jardins"></button>
+        <button class="hot" id="mvCard" style="--x:40;--y:1219;--ww:700;--hh:156" data-go="ofertas" aria-label="Mercado Verde Consolação"></button>
+      </div>
+
+      <!-- Lista -->
+      <div class="layer" data-l="lista">
+        <button class="hot" style="--x:30;--y:55;--ww:70;--hh:80" data-go="inicio" aria-label="Voltar"></button>
+        <button class="hot" style="--x:40;--y:772;--ww:700;--hh:86" data-toast="Adicionar item: na versão final, você busca o produto e escolhe a quantidade." aria-label="Adicionar item"></button>
+      </div>
+
+      <!-- Cartões -->
+      <div class="layer" data-l="cartoes">
+        <input class="field" id="cardNum" inputmode="numeric" maxlength="16" placeholder="16 dígitos" autocomplete="off"
+          style="left:calc(78/780*100%);top:calc(1158/1688*100%);width:calc(624/780*100%);height:calc(84/1688*100%);background:#fff;border-radius:12px">
+        <button class="hot" style="--x:74;--y:1270;--ww:632;--hh:96" id="link" aria-label="Vincular cartão"></button>
+      </div>
+
+      <!-- Barra inferior (todas as telas) -->
+      <div class="layer on" id="tabs">
+        <button class="hot" style="--x:10;--y:1550;--ww:180;--hh:120" data-go="inicio" aria-label="Início"></button>
+        <button class="hot" style="--x:200;--y:1550;--ww:185;--hh:120" data-go="ofertas" aria-label="Ofertas"></button>
+        <button class="hot" style="--x:390;--y:1550;--ww:185;--hh:120" data-go="lista" aria-label="Lista"></button>
+        <button class="hot" style="--x:580;--y:1550;--ww:185;--hh:120" data-go="cartoes" aria-label="Cartões"></button>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+<script>
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2800);
+  }
+  function go(s) {
+    $$('#screen > img').forEach(i => i.classList.toggle('on', i.dataset.s === s));
+    $$('.layer[data-l]').forEach(l => l.classList.toggle('on', l.dataset.l === s));
+    $('#toast').classList.remove('on');
+    if (location.hash !== '#' + s) history.replaceState(null, '', '#' + s);
+  }
+  function setRadius(r) {
+    $$('.chip').forEach(c => c.classList.toggle('sel', c.dataset.r == r));
+    const far = r < 2.4;
+    $('#count').textContent = (far ? 2 : 3) + ' mercados em ' + r + ' km';
+    $('#hideMV').style.display = far ? 'block' : 'none';
+    $('#mvCard').style.display = far ? 'none' : 'block';
+    $('#hideMVpin').style.display = far ? 'block' : 'none';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (b) return go(b.dataset.go);
+    const c = e.target.closest('.chip'); if (c) return setRadius(+c.dataset.r);
+    const t = e.target.closest('[data-toast]'); if (t) return toast(t.dataset.toast);
+  });
+  $('#cardNum').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 16); });
+  $('#link').addEventListener('click', () => {
+    const n = $('#cardNum').value;
+    if (n.length !== 16) return toast('Digite os 16 dígitos do cartão Mercado Verde Fidelidade.');
+    $('#cardNum').value = '';
+    toast('Cartão Mercado Verde Fidelidade •••• ' + n.slice(-4) + ' vinculado. Os preços exclusivos desse cartão passam a entrar na comparação. (simulação)');
+  });
+  $('#toggle').addEventListener('change', e => document.body.classList.toggle('show-hot', e.target.checked));
+  setRadius(5);
+  go(['inicio', 'raio', 'ofertas', 'lista', 'cartoes'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio');
+</script>
+</body>
+</html>

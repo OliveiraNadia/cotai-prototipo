@@ -1,0 +1,7 @@
+# CotAI · Protótipo navegável
+
+Protótipo de média fidelidade do CotAI (Startup One · FIAP · 2026): comparação de preços de supermercado por lista de compras, considerando os mercados dentro de um raio escolhido pelo usuário.
+
+**Acesse:** https://oliveiranadia.github.io/cotai-prototipo/
+
+Telas: Início (mercados próximos e seleção de raio), Ofertas, Lista com comparação de preços e Cartões de fidelidade. Mercados, preços e ofertas são fictícios.
