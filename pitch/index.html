@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123A26">
+<title>CotAI · Pitch para a banca</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2317633A'/%3E%3Cpath d='M5 6h1.5l1.8 8.2a1.5 1.5 0 0 0 1.5 1.2h5.6a1.5 1.5 0 0 0 1.5-1.1L18 9H7' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0f1a14; color: #eef3ef; font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; flex-wrap: wrap; }
+  header h1 { font-size: 16px; font-weight: 600; margin: 0; flex: 1; min-width: 180px; }
+  header a, header button { color: #eef3ef; background: #1d2b23; border: 1px solid #33473b; border-radius: 10px;
+    padding: 8px 12px; font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  header a:hover, header button:hover { background: #263a2e; }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 16px; min-height: 0; }
+  .stage { position: relative; width: min(100%, calc((100dvh - 150px) * 16 / 9)); aspect-ratio: 16 / 9;
+    border-radius: 10px; overflow: hidden; box-shadow: 0 16px 50px rgba(0,0,0,.45); background: #fff; touch-action: pan-y; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+  .link { position: absolute; display: none; border-radius: 6px; }
+  .link:hover, .link:focus-visible { outline: 3px solid #f2c744; }
+  .nav { position: absolute; top: 0; bottom: 0; width: 18%; background: transparent; border: 0; cursor: pointer; }
+  .nav.prev { left: 0; cursor: w-resize; } .nav.next { right: 0; cursor: e-resize; }
+  footer { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 16px 16px; }
+  footer button { width: 48px; height: 44px; border-radius: 12px; border: 1px solid #33473b; background: #1d2b23; color: #eef3ef; font-size: 20px; cursor: pointer; }
+  footer button:disabled { opacity: .35; cursor: default; }
+  #count { min-width: 70px; text-align: center; font-variant-numeric: tabular-nums; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 60vw; }
+  .dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: #3b5245; }
+  .dots button.on { background: #8fd3a8; }
+  .hint { display: none; text-align: center; font-size: 13px; color: #9fb3a6; margin: 12px 0 0; }
+  @media (max-width: 700px) and (orientation: portrait) { .hint { display: block; } }
+  .stage:fullscreen { width: 100vw; height: 100vh; border-radius: 0; aspect-ratio: auto; background: #000; }
+  .stage:fullscreen img { object-fit: contain; }
+  @media (max-width: 700px) {
+    header h1 { font-size: 15px; }
+    .stage { width: 100%; }
+    .dots { display: none; }
+  }
+  /* celular deitado: só o slide */
+  @media (max-height: 500px) and (orientation: landscape) {
+    header, footer { display: none; } main { padding: 0; }
+    .stage { width: min(100vw, 100dvh * 16 / 9); border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>CotAI · Pitch para a banca</h1>
+    <a href="https://oliveiranadia.github.io/cotai-prototipo/interativo/" target="_blank" rel="noopener">Protótipo</a>
+    <a href="CotAI-pitch.pdf" download>Baixar PDF</a>
+    <button type="button" id="fs">Tela cheia</button>
+  </header>
+  <main>
+    <div class="stage" id="stage" aria-roledescription="carrossel" aria-label="Slides do pitch">
+      <img id="slide" alt="">
+      <button class="nav prev" id="tapPrev" aria-label="Slide anterior"></button>
+      <button class="nav next" id="tapNext" aria-label="Próximo slide"></button>
+      <!-- links do slide 7 (coordenadas em % do slide) -->
+      <a class="link" data-s="7" style="left:51%;top:38%;width:42%;height:12%" href="https://oliveiranadia.github.io/cotai-prototipo/interativo/" target="_blank" rel="noopener" aria-label="Abrir o protótipo interativo da CotAI"></a>
+      <a class="link" data-s="7" style="left:6.2%;top:82.3%;width:41.5%;height:6.6%" href="https://oliveiranadia.github.io/cotai-prototipo/interativo/" target="_blank" rel="noopener" aria-label="Acesse o protótipo"></a>
+    </div>
+  </main>
+  <p class="hint">Gire o celular para ver os slides maiores. Deslize para os lados para avançar.</p>
+  <footer>
+    <button type="button" id="prev" aria-label="Slide anterior">‹</button>
+    <div class="dots" id="dots"></div>
+    <span id="count" aria-live="polite"></span>
+    <button type="button" id="next" aria-label="Próximo slide">›</button>
+  </footer>
+<script>
+  const ALT = [
+    'CotAI: o melhor preço, mais perto de você. Startup One FIAP.',
+    'Uma pergunta para a banca: quanto custa a sua lista de compras do mês?',
+    'O problema: comparar preços de supermercado hoje é trabalho manual, em cinco etapas.',
+    'O que a pesquisa mostrou: 77% escolheram o comparador; 48 de 67 compram toda semana ou a cada 15 dias; 46 citaram custo-benefício contra 19 menor preço.',
+    'Para quem: persona Mariana, 35 anos.',
+    'A solução em três passos: monte sua lista, escolha a distância, veja onde comprar.',
+    'Protótipo ao vivo: veja funcionando.',
+    'Por que a CotAI: comparação com as alternativas existentes.',
+    'Para todas as idades: fácil para quem tem 12 anos e para quem tem 80.',
+    'Modelo de negócio B2B2C: o consumidor não paga; os mercados pagam de R$ 199 a 299 por mês.',
+    'Projeção de 3 anos: R$ 685 mil de receita e EBITDA positivo no 3º ano.',
+    'Próximos passos: o que vamos provar com o protótipo.',
+    'Fazer as compras do mês pode ser simples. Obrigada!'
+  ];
+  const N = ALT.length;
+  const img = document.getElementById('slide');
+  const dots = document.getElementById('dots');
+  let cur = 1;
+  for (let i = 1; i <= N; i++) {
+    const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Ir para o slide ' + i);
+    d.addEventListener('click', () => show(i)); dots.appendChild(d);
+    const pre = new Image(); pre.src = src(i);
+  }
+  function src(i) { return 'slides/' + String(i).padStart(2, '0') + '.jpg'; }
+  function show(i) {
+    cur = Math.max(1, Math.min(N, i));
+    img.src = src(cur); img.alt = 'Slide ' + cur + ' de ' + N + ': ' + ALT[cur - 1];
+    document.getElementById('count').textContent = cur + ' / ' + N;
+    document.getElementById('prev').disabled = cur === 1;
+    document.getElementById('next').disabled = cur === N;
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k + 1 === cur));
+    document.querySelectorAll('.link').forEach(a => a.style.display = (+a.dataset.s === cur) ? 'block' : 'none');
+    history.replaceState(null, '', '#' + cur);
+  }
+  document.getElementById('prev').onclick = document.getElementById('tapPrev').onclick = () => show(cur - 1);
+  document.getElementById('next').onclick = document.getElementById('tapNext').onclick = () => show(cur + 1);
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+    if (e.key === 'Home') show(1); if (e.key === 'End') show(N);
+  });
+  let x0 = null;
+  const stage = document.getElementById('stage');
+  stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+  document.getElementById('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : (stage.requestFullscreen ? stage.requestFullscreen() : stage.webkitRequestFullscreen && stage.webkitRequestFullscreen());
+  show(parseInt(location.hash.slice(1)) || 1);
+</script>
+</body>
+</html>

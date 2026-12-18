@@ -11,3 +11,9 @@ Telas: Início (mercados próximos e seleção de raio), Ofertas, Lista com comp
 **Acesse:** https://oliveiranadia.github.io/cotai-prototipo/interativo/
 
 Fluxo completo: login simulado, lista de compras, escolha de distância e prioridade, comparação entre mercados e "Como chegar". Funciona no notebook (com moldura de celular) e no celular (em tela cheia).
+
+## Pitch para a banca
+
+**Acesse:** https://oliveiranadia.github.io/cotai-prototipo/pitch/
+
+Os 13 slides do pitch, navegáveis no notebook (setas do teclado, tela cheia) e no celular (deslizar). O PDF pode ser baixado pela própria página.
